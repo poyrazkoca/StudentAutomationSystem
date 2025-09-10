@@ -2,7 +2,7 @@
 # Student Automation System
 
 ## Proje Açıklaması
-Bu proje, stajyer adayların temel CRUD işlemleri, kullanıcı yönetimi ve basit raporlama içeren bir öğrenci otomasyon sistemi geliştirmesini amaçlar. Backend .NET 9 ve PostgreSQL, frontend ise Blazor WebAssembly ile hazırlanmıştır.
+Bu proje, temel CRUD işlemleri, kullanıcı yönetimi ve basit raporlama içeren bir öğrenci otomasyon sistemi geliştirmeyi amaçlar. Backend .NET 9 ve PostgreSQL, frontend ise Blazor WebAssembly ile hazırlanmıştır.
 
 ## Kurulum ve Çalıştırma
 
@@ -24,13 +24,7 @@ Bu proje, stajyer adayların temel CRUD işlemleri, kullanıcı yönetimi ve bas
 - Öğretmen: teacher@test.com / Teacher123!
 - Öğrenci: student@test.com / Student123!
 
-## Bonuslar
-- Swagger/OpenAPI
-- Docker Compose
-- Unit Test (örnek endpoint)
-- Şifre hashleme
-
-## Yapılan Bonuslar
+## Bonus Puan İçin Eklediğim Özellikler
 - [x] Swagger/OpenAPI
 - [x] Docker Compose
 - [x] Unit Test
