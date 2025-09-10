@@ -1,0 +1,34 @@
+@page "/attendance"
+@inject HttpClient Http
+
+<h3>Devamsızlık Listesi</h3>
+
+@if (attendances == null)
+{
+    <p>Yükleniyor...</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr><th>Id</th><th>Öğrenci</th><th>Ders</th><th>Tarih</th><th>Devam</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var a in attendances)
+            {
+                <tr><td>@a.Id</td><td>@a.Student?.Name</td><td>@a.Course?.Name</td><td>@a.Date.ToShortDateString()</td><td>@(a.IsPresent ? "Var" : "Yok")</td></tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<Attendance> attendances;
+    protected override async Task OnInitializedAsync()
+    {
+        attendances = await Http.GetFromJsonAsync<List<Attendance>>("/api/Attendance");
+    }
+    public class Attendance { public int Id { get; set; } public Student Student { get; set; } public Course Course { get; set; } public DateTime Date { get; set; } public bool IsPresent { get; set; } }
+    public class Student { public string Name { get; set; } }
+    public class Course { public string Name { get; set; } }
+}

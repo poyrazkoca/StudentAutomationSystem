@@ -1,0 +1,110 @@
+@page "/dashboard"
+@inject NavigationManager Navigation
+@using System.Security.Claims
+@inject AuthenticationStateProvider AuthStateProvider
+@inject HttpClient Http
+@inject IJSRuntime JS
+
+<link rel="stylesheet" href="/css/theme.css" />
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="/js/dashboard-helpers.js"></script>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+	<h3>Dashboard</h3>
+	<div>
+		<button class="btn btn-sm btn-accent me-2" @onclick="ToggleTheme">Tema Değiştir</button>
+	<button class="btn btn-sm btn-success" @onclick="ExportGradesCsv" disabled="@(userRole != "Student")">Notları CSV Aktar</button>
+	</div>
+</div>
+
+@if (!string.IsNullOrEmpty(notification))
+{
+	<div class="alert alert-success alert-dismissible fade show" role="alert">
+		@notification
+		<button type="button" class="btn-close" @onclick="() => notification = null"></button>
+	</div>
+}
+
+@if (isLoading)
+{
+	<p>Yükleniyor...</p>
+}
+else if (userRole == "Admin")
+{
+	<div class="alert alert-primary">Admin paneline hoş geldiniz. Öğrenci, öğretmen ve ders yönetimi yapabilirsiniz.</div>
+	<ul>
+		<li><a href="/students">Öğrenci Listesi</a></li>
+		<li><a href="/teachers">Öğretmen Listesi</a></li>
+		<li><a href="/courses">Ders Listesi</a></li>
+	</ul>
+}
+else if (userRole == "Teacher")
+{
+	<div class="alert alert-success">Öğretmen paneline hoş geldiniz. Kendi derslerinizi ve öğrencilerinizi yönetebilirsiniz.</div>
+	<ul>
+		<li><a href="/courses">Derslerim</a></li>
+		<li><a href="/students">Öğrencilerim</a></li>
+		<li><a href="/grades">Not/Devamsızlık</a></li>
+	</ul>
+}
+else if (userRole == "Student")
+{
+	<div class="alert alert-info">Öğrenci paneline hoş geldiniz. Kendi bilgilerinizi ve notlarınızı görüntüleyebilirsiniz.</div>
+	<ul>
+		<li><a href="/students">Profilim</a></li>
+		<li><a href="/grades">Notlarım</a></li>
+		<li><a href="/attendance">Devamsızlık</a></li>
+	</ul>
+	<div class="my-4">
+		<canvas id="gradeChart" width="400" height="200"></canvas>
+	</div>
+}
+else
+{
+	<div class="alert alert-warning">Rolünüz tanımlanamadı.</div>
+}
+
+@code {
+	private string userRole;
+	private bool isLoading = true;
+	private string notification;
+	private List<GradeDto> grades = new();
+	private string userEmail;
+
+	protected override async Task OnInitializedAsync()
+	{
+		var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+		var user = authState.User;
+		if (user.Identity.IsAuthenticated)
+		{
+			userRole = user.FindFirst(ClaimTypes.Role)?.Value;
+			userEmail = user.FindFirst(ClaimTypes.Email)?.Value;
+		}
+		if (userRole == "Student")
+		{
+			grades = await Http.GetFromJsonAsync<List<GradeDto>>($"/api/Grades/byEmail/{userEmail}");
+			var labels = grades.Select(g => g.CourseName).ToArray();
+			var data = grades.Select(g => g.Score).ToArray();
+			await JS.InvokeVoidAsync("renderGradeChart", labels, data);
+		}
+		isLoading = false;
+	}
+
+	private async Task ToggleTheme()
+	{
+		var current = await JS.InvokeAsync<string>("getTheme");
+		var next = current == "dark" ? "" : "dark";
+		await JS.InvokeVoidAsync("setTheme", next);
+		notification = next == "dark" ? "Koyu tema aktif!" : "Açık tema aktif!";
+	}
+
+	private async Task ExportGradesCsv()
+	{
+		if (grades == null || grades.Count == 0) return;
+		var csv = "Ders,Not\n" + string.Join("\n", grades.Select(g => $"{g.CourseName},{g.Score}"));
+		await JS.InvokeVoidAsync("downloadCsv", csv, "notlar.csv");
+		notification = "Notlar CSV olarak indirildi!";
+	}
+
+	public class GradeDto { public string CourseName { get; set; } public double Score { get; set; } }
+}

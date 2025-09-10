@@ -1,0 +1,6 @@
+C:\Users\poyra\Downloads\StudentAutomationSystem\Frontend\obj\Debug\net9.0\Frontend.csproj.AssemblyReference.cache
+C:\Users\poyra\Downloads\StudentAutomationSystem\Frontend\obj\Debug\net9.0\Frontend.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\poyra\Downloads\StudentAutomationSystem\Frontend\obj\Debug\net9.0\Frontend.AssemblyInfoInputs.cache
+C:\Users\poyra\Downloads\StudentAutomationSystem\Frontend\obj\Debug\net9.0\Frontend.AssemblyInfo.cs
+C:\Users\poyra\Downloads\StudentAutomationSystem\Frontend\obj\Debug\net9.0\Frontend.csproj.CoreCompileInputs.cache
+C:\Users\poyra\Downloads\StudentAutomationSystem\Frontend\obj\Debug\net9.0\Frontend.MvcApplicationPartsAssemblyInfo.cache

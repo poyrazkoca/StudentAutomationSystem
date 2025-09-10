@@ -1,0 +1,33 @@
+@page "/courses"
+@inject HttpClient Http
+
+<h3>Ders Listesi</h3>
+
+@if (courses == null)
+{
+    <p>Yükleniyor...</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr><th>Id</th><th>Ders Adı</th><th>Durum</th><th>Öğretmen</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var c in courses)
+            {
+                <tr><td>@c.Id</td><td>@c.Name</td><td>@c.Status</td><td>@c.Teacher?.Name</td></tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<Course> courses;
+    protected override async Task OnInitializedAsync()
+    {
+        courses = await Http.GetFromJsonAsync<List<Course>>("/api/Courses");
+    }
+    public class Course { public int Id { get; set; } public string Name { get; set; } public string Status { get; set; } public Teacher Teacher { get; set; } }
+    public class Teacher { public string Name { get; set; } }
+}

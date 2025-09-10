@@ -1,0 +1,155 @@
+@page "/students"
+@using System.Security.Claims
+@using System.Net.Http.Json
+@inject AuthenticationStateProvider AuthStateProvider
+@inject HttpClient Http
+
+<h3>Öğrenci Listesi</h3>
+
+@if (isLoading)
+{
+    <p>Yükleniyor...</p>
+}
+else if (userRole == "Student")
+{
+    <h4>Profilim</h4>
+    @if (currentStudent != null)
+    {
+        <table class="table">
+            <tr><th>Id</th><td>@currentStudent.Id</td></tr>
+            <tr><th>Ad</th><td>@currentStudent.Name</td></tr>
+            <tr><th>Soyad</th><td>@currentStudent.Surname</td></tr>
+        </table>
+    }
+    else
+    {
+        <p>Profil bulunamadı.</p>
+    }
+}
+else
+{
+    <button class="btn btn-primary mb-2" @onclick="ShowAddModal">Ekle</button>
+    <table class="table">
+        <thead>
+            <tr><th>Id</th><th>Ad</th><th>Soyad</th><th>İşlemler</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var s in students)
+            {
+                <tr>
+                    <td>@s.Id</td>
+                    <td>@s.Name</td>
+                    <td>@s.Surname</td>
+                    <td>
+                        <button class="btn btn-sm btn-warning me-1" @onclick="() => ShowEditModal(s)">Güncelle</button>
+                        <button class="btn btn-sm btn-danger" @onclick="() => DeleteStudent(s.Id)">Sil</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<Student> students;
+    private Student currentStudent;
+    private string userRole;
+    private string userEmail;
+    private bool isLoading = true;
+
+    // Modal state
+    private bool showModal = false;
+    private bool isEdit = false;
+    private Student modalStudent = new Student();
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+        if (user.Identity.IsAuthenticated)
+        {
+            userRole = user.FindFirst(ClaimTypes.Role)?.Value;
+            userEmail = user.FindFirst(ClaimTypes.Email)?.Value;
+        }
+        if (userRole == "Student")
+        {
+            currentStudent = await Http.GetFromJsonAsync<Student>($"/api/Students/byEmail/{userEmail}");
+        }
+        else
+        {
+            await LoadStudents();
+        }
+        isLoading = false;
+    }
+
+    private async Task LoadStudents()
+    {
+        students = await Http.GetFromJsonAsync<List<Student>>("/api/Students");
+    }
+
+    private void ShowAddModal()
+    {
+        modalStudent = new Student();
+        isEdit = false;
+        showModal = true;
+    }
+
+    private void ShowEditModal(Student s)
+    {
+        modalStudent = new Student { Id = s.Id, Name = s.Name, Surname = s.Surname };
+        isEdit = true;
+        showModal = true;
+    }
+
+    private async Task SaveStudent()
+    {
+        if (isEdit)
+        {
+            await Http.PutAsJsonAsync($"/api/Students/{modalStudent.Id}", modalStudent);
+        }
+        else
+        {
+            await Http.PostAsJsonAsync("/api/Students", modalStudent);
+        }
+        showModal = false;
+        await LoadStudents();
+        StateHasChanged();
+    }
+
+    private async Task DeleteStudent(int id)
+    {
+        await Http.DeleteAsync($"/api/Students/{id}");
+        await LoadStudents();
+        StateHasChanged();
+    }
+
+    public class Student { public int Id { get; set; } public string Name { get; set; } public string Surname { get; set; } }
+}
+
+@if (showModal)
+{
+    <div class="modal show d-block" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">@((isEdit ? "Güncelle" : "Ekle"))</h5>
+                    <button type="button" class="btn-close" @onclick="() => showModal = false"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label>Ad</label>
+                        <input class="form-control" @bind="modalStudent.Name" />
+                    </div>
+                    <div class="mb-3">
+                        <label>Soyad</label>
+                        <input class="form-control" @bind="modalStudent.Surname" />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" @onclick="() => showModal = false">İptal</button>
+                    <button class="btn btn-primary" @onclick="SaveStudent">Kaydet</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}

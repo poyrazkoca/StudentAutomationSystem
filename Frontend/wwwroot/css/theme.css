@@ -1,0 +1,19 @@
+/* Koyu tema - açık tema */
+:root {
+  --main-bg: #f8f9fa;
+  --main-text: #222;
+  --main-accent: #007bff;
+}
+[data-theme="dark"] {
+  --main-bg: #181a1b;
+  --main-text: #f8f9fa;
+  --main-accent: #0dcaf0;
+}
+body {
+  background: var(--main-bg);
+  color: var(--main-text);
+}
+.btn-accent {
+  background: var(--main-accent);
+  color: #fff;
+}
